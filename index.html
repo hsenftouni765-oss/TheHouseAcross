@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+ content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>The House Across — Act 1</title>
+
+<style>
+* {
+  box-sizing:border-box;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body {
+  margin:0;
+  overflow:hidden;
+  background:#101823;
+  color:white;
+  font-family:Arial,sans-serif;
+  touch-action:none;
+}
+
+canvas {
+  display:block;
+  touch-action:none;
+}
+
+#hud {
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:3;
+}
+
+#mission {
+  position:absolute;
+  top:16px;
+  left:16px;
+  padding:12px 17px;
+  border-left:4px solid #ffbb48;
+  background:#101622d9;
+  font-size:14px;
+  border-radius:5px;
+  max-width:72%;
+}
+
+#mission small {
+  color:#ffbb48;
+  display:block;
+  letter-spacing:3px;
+  margin-bottom:5px;
+}
+
+#cross {
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:7px;
+  height:7px;
+  background:white;
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  box-shadow:0 0 5px black;
+}
+
+#message {
+  position:absolute;
+  bottom:26%;
+  left:50%;
+  transform:translateX(-50%);
+  text-align:center;
+  font-weight:bold;
+  color:#ffdc91;
+  text-shadow:0 2px 4px #000;
+  width:90%;
+}
+
+#danger {
+  position:absolute;
+  inset:0;
+  box-shadow:inset 0 0 100px 25px #ff000099;
+  opacity:0;
+  transition:opacity .2s;
+}
+
+#alert {
+  position:absolute;
+  top:23%;
+  width:100%;
+  color:#ff6159;
+  text-shadow:0 2px 4px black;
+  font-size:22px;
+  text-align:center;
+  font-weight:bold;
+}
+
+#stick {
+  position:absolute;
+  bottom:28px;
+  left:28px;
+  width:122px;
+  height:122px;
+  background:#ffffff18;
+  border:2px solid #ffffff55;
+  border-radius:50%;
+  pointer-events:auto;
+  touch-action:none;
+}
+
+#knob {
+  position:absolute;
+  left:34px;
+  top:34px;
+  width:50px;
+  height:50px;
+  border-radius:50%;
+  background:#ffffffaa;
+}
+
+.control {
+  position:absolute;
+  border:2px solid #ffffff70;
+  background:#182638aa;
+  color:white;
+  border-radius:50%;
+  font-weight:bold;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:auto;
+  touch-action:none;
+  font-size:13px;
+}
+
+.control:active {
+  background:#ffad40;
+  transform:scale(.93);
+}
+
+#use {
+  right:25px;
+  bottom:35px;
+  width:88px;
+  height:88px;
+  background:#d68a29aa;
+}
+
+#run {
+  right:125px;
+  bottom:30px;
+  width:68px;
+  height:68px;
+}
+
+#light {
+  right:35px;
+  bottom:138px;
+  width:62px;
+  height:62px;
+}
+
+#overlay {
+  position:fixed;
+  inset:0;
+  z-index:10;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:20px;
+  background:linear-gradient(120deg,#081321ed,#162b40bd);
+}
+
+#title {
+  font-size:clamp(30px,7vw,72px);
+  font-weight:1000;
+  letter-spacing:3px;
+  line-height:1;
+  text-shadow:0 6px 0 #0a111c;
+  margin:10px;
+}
+
+#chapter {
+  color:#ffbc53;
+  letter-spacing:7px;
+  font-weight:bold;
+}
+
+#description {
+  max-width:490px;
+  line-height:1.6;
+  color:#d5e1ec;
+}
+
+#start {
+  padding:16px 52px;
+  border:none;
+  border-radius:7px;
+  background:#ffb341;
+  color:#172030;
+  font-size:20px;
+  font-weight:900;
+  cursor:pointer;
+  box-shadow:0 5px 0 #ae631c;
+}
+
+#instructions {
+  color:#aac0d3;
+  font-size:12px;
+  margin-top:20px;
+}
+
+@media(max-height:450px) {
+  #title {font-size:36px;}
+  #description {font-size:13px;margin:10px;}
+  #instructions {margin-top:12px;}
+}
+</style>
+</head>
+
+<body>
+
+<div id="hud">
+  <div id="danger"></div>
+
+  <div id="mission">
+    <small>ACT 01 • OBJECTIVE</small>
+    <span id="objective">Find the missing fuse</span>
+  </div>
+
+  <div id="cross"></div>
+  <div id="message"></div>
+  <div id="alert"></div>
+
+  <div id="stick">
+    <div id="knob"></div>
+  </div>
+
+  <div class="control" id="use">USE</div>
+  <div class="control" id="run">RUN</div>
+  <div class="control" id="light">LIGHT</div>
+</div>
+
+<div id="overlay">
+  <div id="chapter">ACT 01</div>
+  <div id="title">THE HOUSE<br>ACROSS</div>
+  <p id="description">
+    Something strange is happening at the old power station.
+    Find the fuse, restore the power and send an emergency
+    radio signal. Don't let the caretaker catch you.
+  </p>
+  <button id="start">PLAY</button>
+  <div id="instructions">
+    Mobile: Joystick • Swipe to look • USE to interact<br>
+    PC: WASD • Mouse • E • Shift • F
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8098b7);
+scene.fog = new THREE.Fog(0x8098b7,18,55);
+
+const camera = new THREE.PerspectiveCamera(
+  73,innerWidth/innerHeight,.05,90
+);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias:true,
+  powerPreference:"high-performance"
+});
+
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.outputEncoding = THREE.sRGBEncoding;
+document.body.appendChild(renderer.domElement);
+
+scene.add(camera);
+
+const ambient = new THREE.HemisphereLight(
+  0xe7efff,0x66513d,1.05
+);
+scene.add(ambient);
+
+const sun = new THREE.DirectionalLight(0xffd69c,1.05);
+sun.position.set(12,25,10);
+scene.add(sun);
+
+const flash = new THREE.SpotLight(
+  0xfff2cf,2.5,19,Math.PI/6,.5,1
+);
+flash.position.set(0,0,0);
+flash.target.position.set(0,0,-1);
+camera.add(flash);
+camera.add(flash.target);
+flash.visible=false;
+
+const solids=[];
+const materials=new Map();
+
+function material(color) {
+  if(!materials.has(color)) {
+    materials.set(color,
+      new THREE.MeshLambertMaterial({color})
+    );
+  }
+  return materials.get(color);
+}
+
+function box(x,y,z,w,h,d,color,solid=false,parent=scene) {
+  const mesh=new THREE.Mesh(
+    new THREE.BoxGeometry(w,h,d),
+    material(color)
+  );
+
+  mesh.position.set(x,y,z);
+  parent.add(mesh);
+
+  if(solid) {
+    solids.push({
+      x1:x-w/2,x2:x+w/2,
+      z1:z-d/2,z2:z+d/2
+    });
+  }
+
+  return mesh;
+}
+
+function sphere(x,y,z,r,color,parent=scene) {
+  const mesh=new THREE.Mesh(
+    new THREE.SphereGeometry(r,12,10),
+    material(color)
+  );
+
+  mesh.position.set(x,y,z);
+  parent.add(mesh);
+  return mesh;
+}
+
+function glowBox(x,y,z,w,h,d,color) {
+  const mesh=new THREE.Mesh(
+    new THREE.BoxGeometry(w,h,d),
+    new THREE.MeshBasicMaterial({color})
+  );
+
+  mesh.position.set(x,y,z);
+  scene.add(mesh);
+  return mesh;
+}
+
+// Ground and approach path
+box(0,-.23,0,80,.4,80,0x65844c);
+box(0,-.01,14,3,.08,16,0xaaa598);
+
+// Exterior fence
+for(let i=-20;i<=20;i+=2) {
+  box(i,1,-20,.15,2,.15,0x765332);
+  box(i,1,20,.15,2,.15,0x765332);
+  box(-20,1,i,.15,2,.15,0x765332);
+  box(20,1,i,.15,2,.15,0x765332);
+}
+
+for(let side of [-20,20]) {
+  box(0,.8,side,40,.16,.16,0x94653b);
+  box(side,.8,0,.16,.16,40,0x94653b);
+}
+
+// Stylized trees
+function tree(x,z) {
+  box(x,1.5,z,.55,3,.55,0x62432d);
+  sphere(x,3.8,z,1.7,0x315d3a);
+  sphere(x+.6,4.5,z,1.15,0x477d47);
+}
+
+[
+  [-15,12],[14,13],[-15,-14],
+  [15,-12],[16,3],[-16,0],
+  [8,17],[-9,17]
+].forEach(p=>tree(...p));
+
+// Building floor
+box(0,0,0,20,.16,16,0x956e4f);
+
+for(let i=-8;i<8;i++) {
+  box(0,.085,i+.5,20,.012,.965,
+    i%2===0 ? 0xa57b58 : 0xb28760
+  );
+}
+
+// Walls
+function wall(x,z,w,d,color=0x678599) {
+  box(x,1.95,z,w,3.9,d,color,true);
+
+  box(x,.25,z,w+.035,.3,d+.035,0x493b32);
+  box(x,3.7,z,w+.045,.16,d+.045,0xdbc69e);
+}
+
+wall(-10,0,.4,16);
+wall(10,0,.4,16);
+wall(0,-8,20,.4);
+
+// Front entrance
+wall(-5.7,8,8.6,.4,0xa05c3d);
+wall(5.7,8,8.6,.4,0xa05c3d);
+
+box(0,3.45,8,2.8,.9,.4,0xa05c3d);
+
+// Interior rooms with open doorways
+wall(-3,-5.5,.3,5,0x9d7d62);
+wall(-3,3.5,.3,9,0x9d7d62);
+
+wall(3,-3.5,.3,9,0x68856b);
+wall(3,5.5,.3,5,0x68856b);
+
+wall(-8.5,0,3,.3,0xb8996d);
+wall(-3.75,0,1.5,.3,0xb8996d);
+
+wall(4.5,0,3,.3,0x9d7d62);
+wall(9.5,0,1,.3,0x9d7d62);
+
+// Ceiling and roof
+box(0,4.05,0,20.6,.3,16.6,0x5e473c);
+box(0,4.38,0,21,.35,17,0x394b60);
+
+// Roof tower
+box(-5,5.5,-3,4,2.3,4,0x8a5941);
+box(-5,6.8,-3,4.6,.4,4.6,0x34445a);
+box(-5,8,-3,.12,2.5,.12,0x404449);
+
+const beacon=glowBox(-5,9.3,-3,.3,.3,.3,0xff4534);
+
+// Entrance trim
+box(-1.45,1.5,8.1,.15,3,.5,0x49352a);
+box(1.45,1.5,8.1,.15,3,.5,0x49352a);
+box(0,3.05,8.1,3,.15,.5,0x49352a);
+
+// Decorative windows
+for(let x of [-7,-4,4,7]) {
+  box(x,2,8.225,2,1.7,.08,0x38382f);
+  box(x,2,8.28,1.75,1.45,.05,0x9bb8c4);
+  box(x,2,8.32,.09,1.5,.05,0x624835);
+  box(x,2,8.32,1.8,.09,.05,0x624835);
+}
+
+// Interior lighting
+const lamps=[];
+
+for(let x of [-6,0,6]) {
+  for(let z of [-4,4]) {
+    const bulb=glowBox(x,3.75,z,1.5,.12,.5,0xffcf85);
+    lamps.push(bulb);
+  }
+}
+
+const indoorLight = new THREE.PointLight(
+  0xffd39a,.45,17
+);
+indoorLight.position.set(0,3,0);
+scene.add(indoorLight);
+
+// Furniture
+function crate(x,z,s=1) {
+  box(x,s/2+.1,z,s,s,s,0x9b6a39,true);
+  box(x,s*.8,z,s+.04,.1,s+.04,0x5c402a);
+  box(x,s*.25,z,s+.04,.1,s+.04,0x5c402a);
+}
+
+function cabinet(x,z) {
+  box(x,1.1,z,1.5,2.1,.7,0x634333,true);
+  box(x-.35,1.1,z+.36,.65,1.9,.05,0x85593b);
+  box(x+.35,1.1,z+.36,.65,1.9,.05,0x85593b);
+  sphere(x-.1,1,z+.43,.055,0xffc467);
+  sphere(x+.1,1,z+.43,.055,0xffc467);
+}
+
+function table(x,z) {
+  box(x,.95,z,2.4,.18,1.15,0x835535,true);
+
+  for(let dx of [-1,1]) {
+    for(let dz of [-.4,.4]) {
+      box(x+dx,.48,z+dz,.12,.9,.12,0x4f382b);
+    }
+  }
+}
+
+crate(-8,5,1.4);
+crate(-6.5,5,.95);
+crate(7,4,1.5);
+crate(8,6,.9);
+crate(5,-4,1.3);
+crate(-8,-3,1.25);
+
+cabinet(-8,-7.3);
+cabinet(8,-7.3);
+cabinet(-8,1);
+
+table(-6,-5.4);
+table(6,-5.7);
+table(0,4.5);
+
+// Fuse pickup
+const fuse=new THREE.Group();
+scene.add(fuse);
+fuse.position.set(-6,1.4,-5.4);
+
+box(0,0,0,.65,.24,.24,0xffbf24,false,fuse);
+box(-.3,0,0,.12,.29,.29,0xd9e3e6,false,fuse);
+box(.3,0,0,.12,.29,.29,0xd9e3e6,false,fuse);
+
+const fuseGlow=new THREE.PointLight(0xffbb22,.9,3);
+fuse.add(fuseGlow);
+
+// Electrical panel
+box(9.55,1.6,4,.3,1.7,1.3,0x394650);
+box(9.35,1.6,4,.12,1.35,1.1,0x647889);
+
+const panelLight=glowBox(
+  9.25,2,4,.1,.18,.25,0xff3322
+);
+
+for(let z of [3.7,4,4.3]) {
+  box(9.22,1.48,z,.14,.36,.12,0x222731);
+}
+
+// Emergency radio
+box(6,1.4,-5.7,1.5,.7,.65,0x345144);
+box(6,1.5,-5.35,1.2,.35,.05,0x182624);
+
+const radioLight=glowBox(
+  5.7,1.5,-5.31,.45,.19,.05,0x394344
+);
+
+sphere(6.4,1.5,-5.28,.11,0xbbb9a5);
+box(6.45,2.1,-5.7,.05,.9,.05,0x394047);
+
+// Original caretaker character
+const enemy=new THREE.Group();
+scene.add(enemy);
+
+const leftLeg=box(
+  -.18,.48,0,.31,.88,.38,0x303d46,false,enemy
+);
+
+const rightLeg=box(
+  .18,.48,0,.31,.88,.38,0x303d46,false,enemy
+);
+
+box(0,1.25,0,.87,.94,.5,0x355d58,false,enemy);
+box(0,1.3,0,.91,.12,.54,0xd8ad44,false,enemy);
+
+box(-.56,1.25,0,.24,.82,.32,0x355d58,false,enemy);
+box(.56,1.25,0,.24,.82,.32,0x355d58,false,enemy);
+
+sphere(-.56,.82,0,.15,0xb78260,enemy);
+sphere(.56,.82,0,.15,0xb78260,enemy);
+
+sphere(0,1.98,0,.39,0xbf8a65,enemy);
+box(0,2.23,0,.82,.23,.75,0x273d38,false,enemy);
+box(0,2.17,.33,.83,.09,.45,0x273d38,false,enemy);
+
+box(0,1.95,.34,.62,.22,.12,0x202a2e,false,enemy);
+
+for(let x of [-.16,.16]) {
+  box(x,1.97,.413,.13,.08,.035,0xffdf6d,false,enemy);
+}
+
+box(0,1.77,.32,.45,.14,.15,0x533c32,false,enemy);
+
+// Game state
+const player=new THREE.Vector3(0,1.65,14);
+
+let yaw=0;
+let pitch=0;
+let playing=false;
+let stage=0;
+let chase=false;
+let memory=0;
+let sprint=false;
+let time=0;
+let notice="";
+let noticeTime=0;
+let patrolIndex=0;
+let path=[];
+let pathTimer=0;
+let enemyTarget=new THREE.Vector3();
+
+const keys={};
+const joy={x:0,y:0};
+
+const patrol=[
+  [0,-5],
+  [-5,-2],
+  [-6,2],
+  [0,2],
+  [5,2],
+  [7,-2],
+  [0,-5],
+  [0,7]
+];
+
+function blocked(x,z,r=.32) {
+  if(Math.abs(x)>19-r||Math.abs(z)>19-r) {
+    return true;
+  }
+
+  return solids.some(b=>
+    x>b.x1-r && x<b.x2+r &&
+    z>b.z1-r && z<b.z2+r
+  );
+}
+
+function move(body,dx,dz,r=.32) {
+  if(!blocked(body.x+dx,body.z,r)) {
+    body.x+=dx;
+  }
+
+  if(!blocked(body.x,body.z+dz,r)) {
+    body.z+=dz;
+  }
+}
+
+function clearLine(a,b) {
+  const dx=b.x-a.x;
+  const dz=b.z-a.z;
+  const length=Math.hypot(dx,dz);
+  const steps=Math.ceil(length/.1);
+
+  for(let i=1;i<steps;i++) {
+    if(blocked(
+      a.x+dx*i/steps,
+      a.z+dz*i/steps,
+      .015
+    )) return false;
+  }
+
+  return true;
+}
+
+// Grid pathfinding for the caretaker
+function findPath(start,goal) {
+  const step=.5;
+
+  const sx=Math.round(start.x/step);
+  const sz=Math.round(start.z/step);
+  const gx=Math.round(goal.x/step);
+  const gz=Math.round(goal.z/step);
+
+  const key=(x,z)=>x+","+z;
+  const queue=[[sx,sz]];
+  const previous=new Map();
+
+  previous.set(key(sx,sz),null);
+
+  let end=null;
+  let head=0;
+
+  while(head<queue.length && head<6500) {
+    const [x,z]=queue[head++];
+
+    if(Math.hypot(x-gx,z-gz)<=1.1) {
+      end=[x,z];
+      break;
+    }
+
+    for(const [dx,dz] of [
+      [1,0],[-1,0],[0,1],[0,-1]
+    ]) {
+      const nx=x+dx;
+      const nz=z+dz;
+      const k=key(nx,nz);
+
+      if(previous.has(k)) continue;
+      if(blocked(nx*step,nz*step,.32)) continue;
+
+      previous.set(k,[x,z]);
+      queue.push([nx,nz]);
+    }
+  }
+
+  const result=[];
+
+  while(end) {
+    result.unshift({
+      x:end[0]*step,
+      z:end[1]*step
+    });
+
+    end=previous.get(key(end[0],end[1]));
+  }
+
+  result.shift();
+  return result;
+}
+
+function say(text,duration=2) {
+  notice=text;
+  noticeTime=duration;
+}
+
+function distance(x,z) {
+  return Math.hypot(player.x-x,player.z-z);
+}
+
+function nearby() {
+  if(stage===0 && distance(-6,-5.4)<2.3) {
+    return "fuse";
+  }
+
+  if(distance(9.2,4)<2.4) return "panel";
+  if(distance(6,-5.5)<2.3) return "radio";
+
+  return "";
+}
+
+function updateObjective() {
+  $("objective").textContent=[
+    "Find the yellow fuse in the west workshop",
+    "Install the fuse in the east electrical panel",
+    "Activate the radio in the northeast room",
+    "Emergency signal sent!"
+  ][stage];
+}
+
+function interact() {
+  if(!playing) return;
+
+  const item=nearby();
+
+  if(item==="fuse") {
+    stage=1;
+    fuse.visible=false;
+    say("Fuse collected!");
+  }
+  else if(item==="panel") {
+    if(stage===1) {
+      stage=2;
+
+      panelLight.material.color.setHex(0x42ff71);
+      radioLight.material.color.setHex(0x64ffab);
+
+      indoorLight.intensity=1.8;
+
+      lamps.forEach(l=>
+        l.material.color.setHex(0xfff5d9)
+      );
+
+      say("Power restored!");
+    }
+    else {
+      say(stage===0 ?
+        "You need a fuse." :
+        "Power is already on."
+      );
+    }
+  }
+  else if(item==="radio") {
+    if(stage===2) {
+      stage=3;
+      finish(true);
+    }
+    else {
+      say("The radio needs electricity.");
+    }
+  }
+  else {
+    say("Move closer to an object.",1);
+  }
+
+  updateObjective();
+}
+
+// Enemy behavior
+function updateEnemy(dt) {
+  const e=enemy.position;
+
+  const dx=player.x-e.x;
+  const dz=player.z-e.z;
+  const dist=Math.hypot(dx,dz);
+
+  const front=(
+    Math.sin(enemy.rotation.y)*dx+
+    Math.cos(enemy.rotation.y)*dz
+  )/Math.max(dist,.001);
+
+  const visible=clearLine(e,player);
+
+  if(visible && (
+    (dist<9 && front>.12) ||
+    dist<3.2 ||
+    (chase && dist<13)
+  )) {
+    chase=true;
+    memory=4;
+    enemyTarget.copy(player);
+  }
+  else {
+    memory-=dt;
+
+    if(memory<=0) {
+      chase=false;
+    }
+  }
+
+  if(!chase) {
+    const p=patrol[patrolIndex];
+
+    enemyTarget.set(p[0],0,p[1]);
+
+    if(Math.hypot(e.x-p[0],e.z-p[1])<.8) {
+      patrolIndex=(patrolIndex+1)%patrol.length;
+      pathTimer=0;
+    }
+  }
+
+  pathTimer-=dt;
+
+  if(pathTimer<=0) {
+    path=findPath(e,enemyTarget);
+    pathTimer=chase?.32:.85;
+  }
+
+  let target=path[0];
+
+  if(target &&
+    Math.hypot(target.x-e.x,target.z-e.z)<.22
+  ) {
+    path.shift();
+    target=path[0];
+  }
+
+  if(!target && clearLine(e,enemyTarget)) {
+    target=enemyTarget;
+  }
+
+  if(target) {
+    const tx=target.x-e.x;
+    const tz=target.z-e.z;
+    const len=Math.hypot(tx,tz);
+
+    if(len>.05) {
+      const speed=chase?3.35:1.45;
+
+      move(
+        e,
+        tx/len*speed*dt,
+        tz/len*speed*dt,
+        .3
+      );
+
+      enemy.rotation.y=Math.atan2(tx,tz);
+
+      leftLeg.rotation.x=Math.sin(
+        time*(chase?12:7)
+      )*.45;
+
+      rightLeg.rotation.x=-leftLeg.rotation.x;
+    }
+  }
+
+  $("danger").style.opacity=chase?".85":"0";
+
+  $("alert").textContent=chase?
+    "⚠ HE SAW YOU! RUN!":"";
+
+  if(dist<1.05 && visible) {
+    finish(false);
+  }
+}
+
+function finish(won) {
+  playing=false;
+  sprint=false;
+
+  if(document.pointerLockElement) {
+    document.exitPointerLock();
+  }
+
+  $("overlay").style.display="flex";
+
+  $("chapter").textContent=won?
+    "ACT 01 COMPLETE":"CAUGHT";
+
+  $("title").innerHTML=won?
+    "SIGNAL<br>SENT":"HE FOUND<br>YOU";
+
+  $("description").textContent=won?
+    "The radio crackles to life. A voice answers: “Get out of there. He isn't alone.”":
+    "The caretaker caught you inside the station. Stay out of his sight and try another route.";
+
+  $("start").textContent=won?
+    "PLAY AGAIN":"RETRY";
+}
+
+function startGame() {
+  player.set(0,1.65,14);
+  enemy.position.set(0,.1,-5);
+  enemy.rotation.y=Math.PI;
+
+  yaw=0;
+  pitch=0;
+  stage=0;
+  chase=false;
+  memory=0;
+  patrolIndex=0;
+  pathTimer=0;
+  path=[];
+  sprint=false;
+  joy.x=joy.y=0;
+  noticeTime=0;
+
+  fuse.visible=true;
+
+  panelLight.material.color.setHex(0xff3322);
+  radioLight.material.color.setHex(0x394344);
+
+  indoorLight.intensity=.45;
+
+  lamps.forEach(l=>
+    l.material.color.setHex(0xffcf85)
+  );
+
+  flash.visible=false;
+
+  $("danger").style.opacity=0;
+  $("alert").textContent="";
+  $("knob").style.transform="translate(0,0)";
+  $("overlay").style.display="none";
+
+  updateObjective();
+  playing=true;
+
+  if(matchMedia("(pointer:fine)").matches) {
+    renderer.domElement.requestPointerLock?.();
+  }
+}
+
+$("start").onclick=startGame;
+
+// Keyboard controls
+addEventListener("keydown",e=>{
+  keys[e.code]=true;
+
+  if(e.repeat) return;
+
+  if(e.code==="KeyE") interact();
+
+  if(e.code==="KeyF") {
+    flash.visible=!flash.visible;
+  }
+});
+
+addEventListener("keyup",e=>{
+  keys[e.code]=false;
+});
+
+addEventListener("blur",()=>{
+  for(const k in keys) keys[k]=false;
+  sprint=false;
+});
+
+// Desktop and mobile camera
+let lookPointer=null;
+let lastX=0,lastY=0;
+
+function rotate(dx,dy) {
+  yaw-=dx*.004;
+  pitch-=dy*.004;
+  pitch=Math.max(-1.35,Math.min(1.35,pitch));
+}
+
+const canvas=renderer.domElement;
+
+canvas.addEventListener("pointerdown",e=>{
+  if(!playing) return;
+
+  if(e.pointerType==="mouse") {
+    canvas.requestPointerLock?.();
+    return;
+  }
+
+  if(lookPointer!==null) return;
+
+  lookPointer=e.pointerId;
+  lastX=e.clientX;
+  lastY=e.clientY;
+
+  canvas.setPointerCapture(e.pointerId);
+});
+
+canvas.addEventListener("pointermove",e=>{
+  if(!playing) return;
+
+  if(e.pointerId===lookPointer) {
+    rotate(e.clientX-lastX,e.clientY-lastY);
+
+    lastX=e.clientX;
+    lastY=e.clientY;
+  }
+});
+
+function stopLook(e) {
+  if(e.pointerId===lookPointer) {
+    lookPointer=null;
+  }
+}
+
+canvas.addEventListener("pointerup",stopLook);
+canvas.addEventListener("pointercancel",stopLook);
+
+document.addEventListener("mousemove",e=>{
+  if(playing &&
+    document.pointerLockElement===canvas
+  ) {
+    rotate(e.movementX,e.movementY);
+  }
+});
+
+// Virtual joystick
+const stick=$("stick");
+let stickPointer=null;
+
+function setJoystick(e) {
+  const r=stick.getBoundingClientRect();
+
+  let x=e.clientX-r.left-r.width/2;
+  let y=e.clientY-r.top-r.height/2;
+
+  const len=Math.hypot(x,y);
+  const max=40;
+
+  if(len>max) {
+    x=x/len*max;
+    y=y/len*max;
+  }
+
+  joy.x=x/max;
+  joy.y=y/max;
+
+  $("knob").style.transform=
+    `translate(${x}px,${y}px)`;
+}
+
+stick.addEventListener("pointerdown",e=>{
+  stickPointer=e.pointerId;
+  stick.setPointerCapture(e.pointerId);
+  setJoystick(e);
+});
+
+stick.addEventListener("pointermove",e=>{
+  if(e.pointerId===stickPointer) {
+    setJoystick(e);
+  }
+});
+
+function releaseStick(e) {
+  if(e.pointerId!==stickPointer) return;
+
+  stickPointer=null;
+  joy.x=joy.y=0;
+
+  $("knob").style.transform="translate(0,0)";
+}
+
+stick.addEventListener("pointerup",releaseStick);
+stick.addEventListener("pointercancel",releaseStick);
+
+$("use").addEventListener("pointerdown",interact);
+
+$("light").addEventListener("pointerdown",()=>{
+  flash.visible=!flash.visible;
+});
+
+$("run").addEventListener("pointerdown",e=>{
+  $("run").setPointerCapture(e.pointerId);
+  sprint=true;
+});
+
+$("run").addEventListener("pointerup",()=>{
+  sprint=false;
+});
+
+$("run").addEventListener("pointercancel",()=>{
+  sprint=false;
+});
+
+// Main game loop
+const clock=new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  const dt=Math.min(clock.getDelta(),.05);
+  time+=dt;
+
+  fuse.rotation.y+=dt*1.6;
+  fuse.position.y=1.4+Math.sin(time*3)*.07;
+
+  beacon.visible=Math.sin(time*4)>0;
+
+  if(playing) {
+    let side=joy.x+
+      (keys.KeyD?1:0)-
+      (keys.KeyA?1:0);
+
+    let forward=-joy.y+
+      (keys.KeyW?1:0)-
+      (keys.KeyS?1:0);
+
+    const length=Math.hypot(side,forward);
+
+    if(length>1) {
+      side/=length;
+      forward/=length;
+    }
+
+    const running=sprint||
+      keys.ShiftLeft||
+      keys.ShiftRight;
+
+    const speed=running?5.4:3.1;
+
+    const dx=(
+      Math.cos(yaw)*side-
+      Math.sin(yaw)*forward
+    )*speed*dt;
+
+    const dz=(
+      -Math.sin(yaw)*side-
+      Math.cos(yaw)*forward
+    )*speed*dt;
+
+    move(player,dx,dz);
+
+    camera.position.copy(player);
+
+    if(length>.1) {
+      camera.position.y+=Math.sin(
+        time*(running?15:10)
+      )*.035;
+    }
+
+    camera.rotation.order="YXZ";
+    camera.rotation.set(pitch,yaw,0,"YXZ");
+
+    updateEnemy(dt);
+
+    noticeTime-=dt;
+
+    const item=nearby();
+
+    const prompts={
+      fuse:"USE • Pick up the fuse",
+      panel:"USE • Electrical panel",
+      radio:"USE • Emergency radio"
+    };
+
+    $("message").textContent=
+      noticeTime>0?notice:(prompts[item]||"");
+  }
+  else if($("start").textContent==="PLAY") {
+    camera.position.set(
+      Math.sin(time*.13)*5,
+      3.1,
+      17
+    );
+
+    camera.lookAt(0,2,0);
+  }
+
+  renderer.render(scene,camera);
+}
+
+animate();
+
+addEventListener("resize",()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+
+document.addEventListener("contextmenu",e=>{
+  e.preventDefault();
+});
+</script>
+
+</body>
+</html>
