@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: '22'
 
-      - uses: android-actions/setup-android@v3
+      #- uses: android-actions/setup-android@v3
 
       - name: Install Android SDK
         run: |
